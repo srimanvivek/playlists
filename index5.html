@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d1a">
+<title>Playlist | Vivek</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="playlist.css">
+
+<script>
+/* #####################################################################
+   EDIT ONLY THIS BLOCK: your playlists and songs
+   #####################################################################
+   HOW IT WORKS
+   - Put your song files inside the "songs" folder (or paste a full https link as src).
+   - title: the song name you want to show (and the name used when someone downloads it).
+     Leave '' to use the file name.
+   - TO ADD A SONG: copy one { title:'', src:'' }, line and paste it below the last song.
+   - TO ADD A PLAYLIST: copy a whole { name:..., theme:..., songs:[...] }, block, paste it
+     after the last playlist (before the closing ] ) and change the name and songs.
+   - theme = the look used in Auto mode (visitors can still pick any theme):
+       party | bihari | love | chill | pads | comic | orbit | cassette | radio | radar | circuit | dj
+       matrix | synthwave | retro | vinyl | gameboy | terminal | boombox | cli | paper | cyber
+   - "All Songs" is made automatically: it always shows every song from every playlist below,
+     as the last playlist. Visitors can also build their own playlists with the
+     "Create custom playlist" button.
+   ##################################################################### */
+const CONFIG={
+  home:'index.html',        // where the "Home" button goes
+  songFolder:'songs/',      // folder that holds your song files
+  allSongsName:'All Songs', // name of the automatic last playlist
+
+  playlists:[
+
+    /* ---------- Playlist 1: The party starter ---------- */
+    { name:'Party Mode', theme:'party', songs:[
+       { title:'Aankhein Khuli Ho Ya Ho Band', src:'Aankhein Khuli Ho Ya Ho Band.mp3' },
+      { title:'Dil Dooba', src:'Dil Dooba.mp3' },
+      { title:'ek ladki bhigi bhagi si', src:'ek ladki bhigi bhagi si.mp3' },
+      { title:'Gulabi Aankhen', src:'Gulabi Aankhen.mp3' },
+      { title:'kajra mohabat wala', src:'kajra mohabat wala.mp3' },
+      { title:'Kitni Bechain Hoke', src:'Kitni Bechain Hoke.mp3' },
+      { title:'Koi Jaye To Le Aaye', src:'Koi Jaye To Le Aaye.mp3' },
+      { title:'Kya Khoob Lagti Ho', src:'Kya Khoob Lagti Ho.mp3' },
+      { title:'Leke Pehla Pehla pyar', src:'Leke Pehla Pehla pyar.mp3' },
+      { title:'Likhe Jo Khat Tujhe', src:'Likhe Jo Khat Tujhe.mp3' },
+      { title:'Mehbooba Mehbooba', src:'Mehbooba Mehbooba.mp3' },
+      { title:'Sajan Sajan', src:'Sajan Sajan.mp3' },
+      { title:'Tune O Rangile', src:'Tune O Rangile.mp3' },
+      { title:'Ye Parda Hata Do', src:'Ye Parda Hata Do.mp3' },
+      { title:'Kya Khoob Lagti Ho 2', src:'Kya Khoob Lagti Ho 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 2: DJ console with EQ knobs ---------- */
+    { name:'Bass Remixed', theme:'dj', songs:[
+       { title:'Aankhein Khuli Ho Ya Ho Band', src:'Aankhein Khuli Ho Ya Ho Band.mp3' },
+      { title:'Dil Dooba', src:'Dil Dooba.mp3' },
+      { title:'ek ladki bhigi bhagi si', src:'ek ladki bhigi bhagi si.mp3' },
+      { title:'Gulabi Aankhen', src:'Gulabi Aankhen.mp3' },
+      { title:'kajra mohabat wala', src:'kajra mohabat wala.mp3' },
+      { title:'Kitni Bechain Hoke', src:'Kitni Bechain Hoke.mp3' },
+      { title:'Koi Jaye To Le Aaye', src:'Koi Jaye To Le Aaye.mp3' },
+      { title:'Kya Khoob Lagti Ho', src:'Kya Khoob Lagti Ho.mp3' },
+      { title:'Leke Pehla Pehla pyar', src:'Leke Pehla Pehla pyar.mp3' },
+      { title:'Likhe Jo Khat Tujhe', src:'Likhe Jo Khat Tujhe.mp3' },
+      { title:'Mehbooba Mehbooba', src:'Mehbooba Mehbooba.mp3' },
+      { title:'Sajan Sajan', src:'Sajan Sajan.mp3' },
+      { title:'Tune O Rangile', src:'Tune O Rangile.mp3' },
+      { title:'Ye Parda Hata Do', src:'Ye Parda Hata Do.mp3' },
+      { title:'Kya Khoob Lagti Ho 2', src:'Kya Khoob Lagti Ho 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 3: saffron and green with a mandala ---------- */
+    { name:'Bhojpuri Bangers', theme:'bihari', songs:[
+      { title:'Aankhein Khuli Ho Ya Ho Band', src:'Aankhein Khuli Ho Ya Ho Band.mp3' },
+      { title:'Dil Dooba', src:'Dil Dooba.mp3' },
+      { title:'ek ladki bhigi bhagi si', src:'ek ladki bhigi bhagi si.mp3' },
+      { title:'Gulabi Aankhen', src:'Gulabi Aankhen.mp3' },
+      { title:'kajra mohabat wala', src:'kajra mohabat wala.mp3' },
+      { title:'Kitni Bechain Hoke', src:'Kitni Bechain Hoke.mp3' },
+      { title:'Koi Jaye To Le Aaye', src:'Koi Jaye To Le Aaye.mp3' },
+      { title:'Kya Khoob Lagti Ho', src:'Kya Khoob Lagti Ho.mp3' },
+      { title:'Leke Pehla Pehla pyar', src:'Leke Pehla Pehla pyar.mp3' },
+      { title:'Likhe Jo Khat Tujhe', src:'Likhe Jo Khat Tujhe.mp3' },
+      { title:'Mehbooba Mehbooba', src:'Mehbooba Mehbooba.mp3' },
+      { title:'Sajan Sajan', src:'Sajan Sajan.mp3' },
+      { title:'Tune O Rangile', src:'Tune O Rangile.mp3' },
+      { title:'Ye Parda Hata Do', src:'Ye Parda Hata Do.mp3' },
+      { title:'Kya Khoob Lagti Ho 2', src:'Kya Khoob Lagti Ho 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 4: floating hearts ---------- */
+    { name:'Bhojpuri Love', theme:'love', songs:[
+       { title:'Aankhein Khuli Ho Ya Ho Band', src:'Aankhein Khuli Ho Ya Ho Band.mp3' },
+      { title:'Dil Dooba', src:'Dil Dooba.mp3' },
+      { title:'ek ladki bhigi bhagi si', src:'ek ladki bhigi bhagi si.mp3' },
+      { title:'Gulabi Aankhen', src:'Gulabi Aankhen.mp3' },
+      { title:'kajra mohabat wala', src:'kajra mohabat wala.mp3' },
+      { title:'Kitni Bechain Hoke', src:'Kitni Bechain Hoke.mp3' },
+      { title:'Koi Jaye To Le Aaye', src:'Koi Jaye To Le Aaye.mp3' },
+      { title:'Kya Khoob Lagti Ho', src:'Kya Khoob Lagti Ho.mp3' },
+      { title:'Leke Pehla Pehla pyar', src:'Leke Pehla Pehla pyar.mp3' },
+      { title:'Likhe Jo Khat Tujhe', src:'Likhe Jo Khat Tujhe.mp3' },
+      { title:'Mehbooba Mehbooba', src:'Mehbooba Mehbooba.mp3' },
+      { title:'Sajan Sajan', src:'Sajan Sajan.mp3' },
+      { title:'Tune O Rangile', src:'Tune O Rangile.mp3' },
+      { title:'Ye Parda Hata Do', src:'Ye Parda Hata Do.mp3' },
+      { title:'Kya Khoob Lagti Ho 2', src:'Kya Khoob Lagti Ho 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 5: calm aurora glass ---------- */
+    { name:'Chill Vibes', theme:'chill', songs:[
+       { title:'Aankhein Khuli Ho Ya Ho Band', src:'Aankhein Khuli Ho Ya Ho Band.mp3' },
+      { title:'Dil Dooba', src:'Dil Dooba.mp3' },
+      { title:'ek ladki bhigi bhagi si', src:'ek ladki bhigi bhagi si.mp3' },
+      { title:'Gulabi Aankhen', src:'Gulabi Aankhen.mp3' },
+      { title:'kajra mohabat wala', src:'kajra mohabat wala.mp3' },
+      { title:'Kitni Bechain Hoke', src:'Kitni Bechain Hoke.mp3' },
+      { title:'Koi Jaye To Le Aaye', src:'Koi Jaye To Le Aaye.mp3' },
+      { title:'Kya Khoob Lagti Ho', src:'Kya Khoob Lagti Ho.mp3' },
+      { title:'Leke Pehla Pehla pyar', src:'Leke Pehla Pehla pyar.mp3' },
+      { title:'Likhe Jo Khat Tujhe', src:'Likhe Jo Khat Tujhe.mp3' },
+      { title:'Mehbooba Mehbooba', src:'Mehbooba Mehbooba.mp3' },
+      { title:'Sajan Sajan', src:'Sajan Sajan.mp3' },
+      { title:'Tune O Rangile', src:'Tune O Rangile.mp3' },
+      { title:'Ye Parda Hata Do', src:'Ye Parda Hata Do.mp3' },
+      { title:'Kya Khoob Lagti Ho 2', src:'Kya Khoob Lagti Ho 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 6: glowing beat pads ---------- */
+    { name:'Dance Floor', theme:'pads', songs:[
+      { title:'Aankhein Khuli Ho Ya Ho Band', src:'Aankhein Khuli Ho Ya Ho Band.mp3' },
+      { title:'Dil Dooba', src:'Dil Dooba.mp3' },
+      { title:'ek ladki bhigi bhagi si', src:'ek ladki bhigi bhagi si.mp3' },
+      { title:'Gulabi Aankhen', src:'Gulabi Aankhen.mp3' },
+      { title:'kajra mohabat wala', src:'kajra mohabat wala.mp3' },
+      { title:'Kitni Bechain Hoke', src:'Kitni Bechain Hoke.mp3' },
+      { title:'Koi Jaye To Le Aaye', src:'Koi Jaye To Le Aaye.mp3' },
+      { title:'Kya Khoob Lagti Ho', src:'Kya Khoob Lagti Ho.mp3' },
+      { title:'Leke Pehla Pehla pyar', src:'Leke Pehla Pehla pyar.mp3' },
+      { title:'Likhe Jo Khat Tujhe', src:'Likhe Jo Khat Tujhe.mp3' },
+      { title:'Mehbooba Mehbooba', src:'Mehbooba Mehbooba.mp3' },
+      { title:'Sajan Sajan', src:'Sajan Sajan.mp3' },
+      { title:'Tune O Rangile', src:'Tune O Rangile.mp3' },
+      { title:'Ye Parda Hata Do', src:'Ye Parda Hata Do.mp3' },
+      { title:'Kya Khoob Lagti Ho 2', src:'Kya Khoob Lagti Ho 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 7: bright comic pop ---------- */
+    { name:'Dopamine Trend', theme:'comic', songs:[
+      { title:'Bada Maja Rasgulla Me', src:'Bada Maja Rasgulla Me.mp3' },
+      { title:'courrt ke tarik pe', src:'courrt ke tarik pe.mp3' },
+      { title:'kahe jalebi ke tarse hai gorki', src:'kahe jalebi ke tarse hai gorki.mp3' },
+      { title:'tora bin na guzara', src:'tora bin na guzara.mp3' },
+      { title:'Bada maza rasgulla me 2', src:'Bada maza rasgulla me 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 8: slow solar orbit ---------- */
+    { name:'Relax Mode', theme:'orbit', songs:[
+      { title:'Bada Maja Rasgulla Me', src:'Bada Maja Rasgulla Me.mp3' },
+      { title:'courrt ke tarik pe', src:'courrt ke tarik pe.mp3' },
+      { title:'kahe jalebi ke tarse hai gorki', src:'kahe jalebi ke tarse hai gorki.mp3' },
+      { title:'tora bin na guzara', src:'tora bin na guzara.mp3' },
+      { title:'Bada maza rasgulla me 2', src:'Bada maza rasgulla me 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 9: a mixtape of unspoken feelings ---------- */
+    { name:'The Unsaid', theme:'cassette', songs:[
+      { title:'Bada Maja Rasgulla Me', src:'Bada Maja Rasgulla Me.mp3' },
+      { title:'courrt ke tarik pe', src:'courrt ke tarik pe.mp3' },
+      { title:'kahe jalebi ke tarse hai gorki', src:'kahe jalebi ke tarse hai gorki.mp3' },
+      { title:'tora bin na guzara', src:'tora bin na guzara.mp3' },
+      { title:'Bada maza rasgulla me 2', src:'Bada maza rasgulla me 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 10: old radio tuner ---------- */
+    { name:'Nostalgia Station', theme:'radio', songs:[
+     { title:'Bada Maja Rasgulla Me', src:'Bada Maja Rasgulla Me.mp3' },
+      { title:'courrt ke tarik pe', src:'courrt ke tarik pe.mp3' },
+      { title:'kahe jalebi ke tarse hai gorki', src:'kahe jalebi ke tarse hai gorki.mp3' },
+      { title:'tora bin na guzara', src:'tora bin na guzara.mp3' },
+      { title:'Bada maza rasgulla me 2', src:'Bada maza rasgulla me 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 11: sonar scanning for hidden gems ---------- */
+    { name:'Unpopular Gems', theme:'radar', songs:[
+      { title:'Bada Maja Rasgulla Me', src:'Bada Maja Rasgulla Me.mp3' },
+      { title:'courrt ke tarik pe', src:'courrt ke tarik pe.mp3' },
+      { title:'kahe jalebi ke tarse hai gorki', src:'kahe jalebi ke tarse hai gorki.mp3' },
+      { title:'tora bin na guzara', src:'tora bin na guzara.mp3' },
+      { title:'Bada maza rasgulla me 2', src:'Bada maza rasgulla me 2.mp3' },
+    ]},
+
+    /* ---------- Playlist 12: a jumble of wires ---------- */
+    { name:'Unsorted Mix', theme:'circuit', songs:[
+      { title:'Bada Maja Rasgulla Me', src:'Bada Maja Rasgulla Me.mp3' },
+      { title:'courrt ke tarik pe', src:'courrt ke tarik pe.mp3' },
+      { title:'kahe jalebi ke tarse hai gorki', src:'kahe jalebi ke tarse hai gorki.mp3' },
+      { title:'tora bin na guzara', src:'tora bin na guzara.mp3' },
+      { title:'Bada maza rasgulla me 2', src:'Bada maza rasgulla me 2.mp3' },
+    ]},
+
+  ]
+};
+/* ##################################################################### */
+</script>
+</head>
+<body data-theme="tech">
+<div class="bgfx"></div>
+
+<main class="app">
+  <header class="top">
+    <a class="back mono" id="back" href="index.html">← Home</a>
+    <div class="dd" id="ddP">
+      <button class="ddb mono" id="pbtn" aria-haspopup="listbox"><span class="dim">Playlist:</span> <b id="pname">...</b> ▾</button>
+      <div class="ddl" id="plist" role="listbox"></div>
+    </div>
+  </header>
+
+  <section class="screen" id="screen">
+    <canvas id="vis"></canvas>
+    <div class="meta">
+      <p class="tag mono" id="tag"></p>
+      <div class="disc" id="disc"><span id="emo">🎧</span></div>
+      <h1 id="title">Pick a song</h1>
+      <p class="sub mono" id="sub"></p>
+    </div>
+    <div class="prog mono">
+      <span id="cur">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
+      <span id="dur">0:00</span>
+    </div>
+  </section>
+
+  <footer class="ctrl">
+    <div class="dd up songs" id="ddS">
+      <button class="ddb mono" id="sbtn" aria-haspopup="listbox">☰ Songs ▾</button>
+      <div class="ddl" id="slist" role="listbox"></div>
+    </div>
+    <div class="main">
+      <button class="cb" id="prev" aria-label="Previous">⏮</button>
+      <button class="cb big" id="play" aria-label="Play or pause">▶</button>
+      <button class="cb" id="next" aria-label="Next">⏭</button>
+    </div>
+    <div class="vol mono">
+      <button class="cb sm" id="vdn" aria-label="Volume down">−</button>
+      <input type="range" id="vol" min="0" max="100" value="70" aria-label="Volume">
+      <button class="cb sm" id="vup" aria-label="Volume up">+</button>
+    </div>
+  </footer>
+</main>
+
+<audio id="au" preload="metadata" playsinline></audio>
+<noscript><p style="padding:20px;color:#fff">Please turn on JavaScript to use the player.</p></noscript>
+<script src="playlist.js"></script>
+</body>
+</html>

@@ -16,7 +16,6 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="HappyPlaylist – Free Online Music Player & Playlists">
 <meta name="twitter:description" content="A free online music player with curated playlists, custom playlists and unique audio themes.">
- 
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="playlist.css">
 
@@ -32,8 +31,9 @@
    - TO ADD A PLAYLIST: copy a whole { name:..., theme:..., songs:[...] }, block, paste it
      after the last playlist (before the closing ] ) and change the name and songs.
    - theme = the look used in Auto mode (visitors can still pick any theme):
-       party | bihari | love | chill | pads | comic | orbit | cassette | radio | radar | circuit | dj
+       party | bihari | love | chill | comic | orbit | cassette | radio | radar | circuit | dj
        matrix | synthwave | retro | vinyl | gameboy | terminal | boombox | cli | paper | cyber
+   - "Liked Songs" is made automatically from the heart (♡) button visitors tap while a song plays.
    - "All Songs" is made automatically: it always shows every song from every playlist below,
      as the last playlist. Visitors can also build their own playlists with the
      "Create custom playlist" button.
@@ -256,13 +256,15 @@ const CONFIG={
       
     ]},
 
-
+    /* ---------- Playlist 12: Papa ke gaane ---------- */
+    { name:'Papa Ke Gaane', theme:'vinyl', songs:[
+      { title:'NO SONG YET', src:'' },
+    ]},
 
   ]
 };
 /* ##################################################################### */
 </script>
-   <meta name="google-site-verification" content="8oNJZFgF1oZ1GF1e0cCfjbfWS6WD-NjBcNX7tWT0D2s" />
 </head>
 <body data-theme="tech">
 <div class="bgfx"></div>

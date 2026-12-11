@@ -26,7 +26,6 @@ const THEMES={
   paper:{n:'Clean Light',emoji:'☁️',vis:'wave',amp:1,tag:'now playing',hint:'Simple and bright',sw:['#6c5ce7','#ff6b9d']},
   radio:{n:'Radio Tuner',emoji:'📻',vis:'none',tag:'FM STEREO // tune the dial',hint:'Drag the needle to tune a song',sw:['#ffb74d','#e53935']},
   orbit:{n:'Solar Orbit',emoji:'🪐',vis:'none',tag:'> ORBIT // tap a planet',hint:'Every song is a planet',sw:['#8ab4ff','#ffd479']},
-  pads:{n:'Beat Pads',emoji:'🎛️',vis:'none',tag:'PAD MODE // tap to launch',hint:'Hit a pad to play it',sw:['#ff3d81','#2de2e6']},
   cli:{n:'Command Line',emoji:'⌨️',vis:'none',tag:'',hint:'',sw:['#33ff66','#ffcc00']},
   dj:{n:'DJ Console',emoji:'🎚️',vis:'none',tag:'DECK A // scratch the platter',hint:'Drag the platter to scrub. Turn the knobs for EQ.',sw:['#00d9ff','#ff2d95']}
 };
@@ -46,7 +45,7 @@ const ART={
 const POW=['POW!','BOOM!','ZAP!','WOW!','YEAH!','BAM!'];
 
 /* ---------- Layout themes: completely different screens with their own interaction ---------- */
-const BASSY=['boombox','orbit','pads','dj'];
+const BASSY=['boombox','orbit','dj'];
 let artSig='';
 const LAYOUT={
   radio:()=>{const L=songs(),n=Math.max(L.length,1),pos=i=>(i+.5)/n*100,fq=p=>(88+p/100*20).toFixed(1);
@@ -54,7 +53,6 @@ const LAYOUT={
      <div class="rrow"><div class="rknob" id="rknob" style="--r:${pos(si)/100*270-135}deg"></div><div class="rfreq" id="rfreq">FM ${fq(pos(si))}</div><div class="rlamp ${playing?'on':''}"></div></div></div>`},
   orbit:()=>{const L=songs(),R=Math.max(1,Math.min(6,Math.ceil(L.length/6)));
     return `<div class="orb" id="orb">${Array.from({length:R},(_,k)=>{const f=.3+k*(.6/R);return `<i class="ring" style="width:${f*100}%;height:${f*85}%"></i>`}).join('')}<div class="sun">☀️</div>${L.map((s,i)=>`<button class="pl ${i==si?'on':''}${L.length>12?' sm':''}" data-pi="${i}"><i>${['🪐','🌍','🌕','🔴','🟠','🟣','🔵','🟢'][i%8]}</i><span>${esc(sname(s,i))}</span></button>`).join('')}</div>`},
-  pads:()=>`<div class="padgrid${songs().length>12?' many':''}">${songs().map((s,i)=>`<button class="pad ${i==si?'on':''}${i==si&&playing?' hit':''}" data-pad="${i}" style="--h:${(i*47+330)%360}"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(sname(s,i))}</span></button>`).join('')}</div><div class="leds">${'<i></i>'.repeat(16)}</div>`,
   cli:()=>`<div class="cli"><div class="clog" id="clog"></div><div class="cin"><b>$</b><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command, e.g. help" aria-label="Command"></div></div>`,
   dj:()=>{const L=songs(),n=Math.max(L.length,1),cur=L[si],nx=L[(si+1)%n],kv=[EQ.cus[0],EQ.cus[2],EQ.cus[3]];
     return `<div class="djw"><div class="dk"><div class="plat ${playing?'spin':''}" id="plat"><div class="plab">A</div></div><small>${cur?esc(sname(cur,si)):'no song'}</small></div>
@@ -138,10 +136,15 @@ function allSongList(){                                  // every song from ever
   BASE_PL.forEach(p=>(p.songs||[]).forEach(s=>{const k=songKey(s);if(k&&!seen.has(k)){seen.add(k);all.push(s)}}));
   return all;
 }
+function loadLikes(){try{const a=JSON.parse(store.get('likes')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+let LIKES=loadLikes();                                   // song keys, in the order they were liked
+const isLiked=s=>!!(s&&s.src&&LIKES.includes(songKey(s)));
+function likedSongs(){const map=new Map(allSongList().map(s=>[songKey(s),s]));return LIKES.map(k=>map.get(k)).filter(Boolean)}
+function syncLiked(){const L=PL.find(p=>p.liked);if(L)L.songs=likedSongs()}
 function buildLists(){
   const all=allSongList(),map=new Map(all.map(s=>[songKey(s),s]));
   const custom=loadCustom().map(c=>({id:c.id,name:c.name,theme:'vinyl',custom:true,keys:c.keys,songs:c.keys.map(k=>map.get(k)).filter(Boolean)}));
-  PL=[...BASE_PL,...custom,{name:ALLNAME,theme:'cyber',all:true,songs:all}];
+  PL=[...BASE_PL,{id:'liked',name:'Liked Songs',theme:'love',liked:true,songs:likedSongs()},...custom,{name:ALLNAME,theme:'cyber',all:true,songs:all}];
 }
 buildLists();
 let pi=0,si=0,playing=false,seeking=false,status='',ord=[];
@@ -162,12 +165,14 @@ $('#ddP').insertAdjacentHTML('beforebegin',
   <div class="dd" id="ddO"><button class="ddb mono" id="obtn" aria-haspopup="listbox">🔈 <span class="lbl">Output</span> ▾</button><div class="ddl" id="olist"></div></div>`);
 $('#screen').insertAdjacentHTML('afterbegin','<div class="fx"><i></i><i></i><i></i></div>');
 $('#screen').insertAdjacentHTML('beforeend','<div class="hud"></div>');
+$('#screen').insertAdjacentHTML('beforeend',`<div class="scbar"><button class="sbtn" id="likeb" aria-label="Like this song" aria-pressed="false">♡</button><button class="sbtn" id="fsb" aria-label="Full screen" title="Full screen"></button></div>`);
 $('#disc').insertAdjacentHTML('afterend','<div class="art" id="art"></div>');
 const BANDS=[80,250,1000,3500,10000],BL=['80','250','1k','3.5k','10k'];
 $('.ctrl').innerHTML=`
  <div class="gl">
   <div class="dd up" id="ddS"><button class="tb" id="sbtn"><i>☰</i><span>Songs</span></button><div class="ddl" id="slist"></div></div>
   <div class="dd up" id="ddR"><button class="tb" id="rbtn"><i>↕</i><span>Order</span></button><div class="ddl" id="rlist"></div></div>
+  <div class="dd up" id="ddRp"><button class="tb" id="rpbtn"><i id="rpico">🔁</i><span>Repeat</span></button><div class="ddl" id="rplist"></div></div>
  </div>
  <div class="main">
   <button class="cb" id="prev" aria-label="Previous">⏮</button>
@@ -213,10 +218,13 @@ function ui(){
   $('#screen').classList.toggle('playing',playing);document.body.classList.toggle('playing',playing);
   if(!status)$('#sub').textContent=s?`${(PL[pi]||{}).name} | song ${si+1} of ${songs().length}`:T.hint;
   document.title=(playing&&s?'▶ '+nm+' | ':'')+'Playlist | Vivek';
-  $('#slist').innerHTML=songs().map((x,i)=>`<div class="it ${i==si?'on':''}" data-i="${i}" role="button"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(sname(x,i))}</span><button class="rb" data-dl="${i}" title="Download" aria-label="Download">⬇</button><i>${i==si&&playing?'▶':''}</i></div>`).join('')||'<p class="empty">No songs yet. Add them in the CONFIG block of index5.html.</p>';
+  $('#slist').innerHTML=songs().map((x,i)=>`<div class="it ${i==si?'on':''}" data-i="${i}" role="button"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(sname(x,i))}</span><button class="rb" data-dl="${i}" title="Download" aria-label="Download">⬇</button><i>${i==si&&playing?'▶':''}</i></div>`).join('')||((PL[pi]||{}).liked?'<p class="empty">Tap the ♡ on any song and it shows up here.</p>':'<p class="empty">No songs yet. Add them in the CONFIG block of index.html.</p>');
   $('#rlist').innerHTML=`<p class="hd">Change the song order</p>`+songs().map((x,i)=>`<div class="rr ${i==si?'on':''}"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(sname(x,i))}</span><button class="rb" data-up="${i}" ${i==0?'disabled':''} aria-label="Move up">▲</button><button class="rb" data-dn="${i}" ${i==songs().length-1?'disabled':''} aria-label="Move down">▼</button></div>`).join('')+
    `<div class="orow"><button class="mini" id="rshuf">🔀 Shuffle</button><button class="mini" id="rrst">↺ Reset order</button></div><p class="note">Your order is saved on this device.</p>`;
-  $('#plist').innerHTML=PL.map((p,i)=>`<div class="it ${i==pi?'on':''}" data-p="${i}" role="button"><b>${p.all?'🎵':p.custom?'⭐':THEMES[tkey(p.theme)].emoji}</b><span>${esc(p.name)}</span><small>${(p.songs||[]).length} songs</small>${p.custom?`<button class="rb" data-cpe="${esc(p.id)}" title="Edit" aria-label="Edit playlist">✎</button><button class="rb" data-cpd="${esc(p.id)}" title="Delete" aria-label="Delete playlist">🗑</button>`:''}</div>`).join('')+`<div class="orow"><button class="mini pri" id="cpnew">➕ Create custom playlist</button></div>`;
+  $('#plist').innerHTML=PL.map((p,i)=>`<div class="it ${i==pi?'on':''}" data-p="${i}" role="button"><b>${p.all?'🎵':p.liked?'❤️':p.custom?'⭐':THEMES[tkey(p.theme)].emoji}</b><span>${esc(p.name)}</span><small>${(p.songs||[]).length} songs</small>${p.custom?`<button class="rb" data-cpe="${esc(p.id)}" title="Edit" aria-label="Edit playlist">✎</button><button class="rb" data-cpd="${esc(p.id)}" title="Delete" aria-label="Delete playlist">🗑</button>`:''}</div>`).join('')+`<div class="orow"><button class="mini pri" id="cpnew">➕ Create custom playlist</button></div>`;
+  const lb=$('#likeb');if(lb){const on=isLiked(s);lb.classList.toggle('on',on);lb.textContent=on?'♥':'♡';lb.disabled=!(s&&s.src);lb.setAttribute('aria-pressed',on);const tt=on?'Remove from Liked Songs':'Like this song';lb.title=tt;lb.setAttribute('aria-label',tt)}
+  $('#rpico').textContent=REP.find(r=>r.id===rep).e;
+  $('#rplist').innerHTML='<p class="hd">When a song ends</p>'+REP.map(r=>`<button class="it rp ${rep===r.id?'on':''}" data-rp="${r.id}"><b>${r.e}</b><span><strong>${r.n}</strong><small>${r.d}</small></span>${rep===r.id?'<i>✓</i>':''}</button>`).join('');
   drawArt();syncEQui();
   if('mediaSession' in navigator&&s){
     navigator.mediaSession.metadata=new MediaMetadata({title:nm,artist:(PL[pi]||{}).name||'',album:'Vivek | Playlist'});
@@ -249,9 +257,50 @@ function doPlay(){
 function toggle(){if(playing){au.pause();playing=false;ui()}else start()}
 const next=()=>load(si+1,true);
 const prev=()=>{if(au.currentTime>3){au.currentTime=0}else load(si-1,true)};
-function setPlaylist(i,go){pi=i;store.set('pl',plKey(PL[i]));loadOrd();load(0,go)}
+function setPlaylist(i,go){syncLiked();pi=i;store.set('pl',plKey(PL[i]));loadOrd();load(0,go)}
 
-au.addEventListener('ended',()=>{songs().length>1?next():(au.currentTime=0,start())});     // next song starts by itself
+/* ---------- Repeat: what happens when a song ends ---------- */
+const REP=[
+  {id:'one',e:'🔂',n:'Repeat this song',d:'The same song plays again and again.'},
+  {id:'list',e:'🔁',n:'Loop this playlist',d:'Songs play one after another. After the last song, the first one starts again.'},
+  {id:'all',e:'⏭️',n:'Go on to the next playlist',d:'No limit: when the playlist ends, the next playlist starts by itself.'}
+];
+let rep=REP.some(r=>r.id===store.get('rep'))?store.get('rep'):'list';
+const playable=p=>(p.songs||[]).some(s=>s&&s.src);
+function nextPlaylist(){for(let k=1;k<=PL.length;k++){const j=(pi+k)%PL.length;if(playable(PL[j]))return j}return pi}
+function setRepeat(m){rep=m;store.set('rep',m);ui();flash(REP.find(r=>r.id===m).n)}
+au.addEventListener('ended',()=>{
+  const n=songs().length;
+  if(rep==='one'||n<2&&rep==='list'){au.currentTime=0;start();return}
+  if(rep==='all'&&si>=n-1){
+    const j=nextPlaylist();
+    if(j===pi){n>1?next():(au.currentTime=0,start())}
+    else{setPlaylist(j,false);const f=songs().findIndex(s=>s&&s.src);load(f<0?0:f,true);flash('▶ Next playlist: '+PL[j].name)}
+    return}
+  next();                                            // next song starts by itself
+});
+
+/* ---------- Like + Full screen ---------- */
+function toggleLike(){
+  const s=songs()[si];if(!s||!s.src){flash('Nothing to like yet');return}
+  const k=songKey(s),i=LIKES.indexOf(k);
+  if(i<0){LIKES.push(k);flash('♥ Added to Liked Songs')}else{LIKES.splice(i,1);flash('Removed from Liked Songs')}
+  store.set('likes',JSON.stringify(LIKES));
+  if(!(PL[pi]||{}).liked)syncLiked();                // inside Liked Songs the list stays as it is until you leave it
+  ui();const b=$('#likeb');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+}
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const FS_IN='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',FS_OUT='<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function fsUi(){const on=!!fsEl(),b=$('#fsb');b.innerHTML=on?FS_OUT:FS_IN;b.title=b.ariaLabel=on?'Exit full screen':'Full screen'}
+function toggleFS(){
+  const d=document.documentElement;
+  if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  const r=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(!r){flash('Full screen is not supported on this browser');return}
+  const p=r.call(d);if(p&&p.catch)p.catch(()=>flash('Full screen was blocked by the browser'));
+}
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('#fsb').style.display='none';
+document.addEventListener('fullscreenchange',fsUi);document.addEventListener('webkitfullscreenchange',fsUi);fsUi();
 au.addEventListener('error',()=>{if(EQ.busy)return;if(au.getAttribute('src')){playing=false;setStatus('Song file not found: '+(au.getAttribute('src')||'').replace(/^.*\//,''));ui()}});
 au.addEventListener('pause',()=>{if(EQ.busy)return;if(playing&&!au.ended&&au.paused&&document.visibilityState==='visible'){playing=false;ui()}});
 au.addEventListener('timeupdate',()=>{if(!seeking&&au.duration){const v=au.currentTime/au.duration*1000;$('#seek').value=v;$('#seek').style.setProperty('--p',v/10+'%')}$('#cur').textContent=fmt(au.currentTime)});
@@ -492,8 +541,9 @@ setInterval(()=>{                                          // safety net: if eff
 
 const HELP=`<button id="hx" aria-label="Close">✕</button>
 <h2>How to use this page</h2><p class="lead">Every button explained in two minutes.</p>
-<h3>Quick start</h3><ol><li>Tap <b>Playlist</b> (top) and pick a mood.</li><li>Press the big <b>▶</b>, or tap <b>☰ Songs</b> to choose a song.</li><li>When a song ends, the next one starts by itself.</li></ol>
+<h3>Quick start</h3><ol><li>Tap <b>Playlist</b> (top) and pick a mood.</li><li>Press the big <b>▶</b>, or tap <b>☰ Songs</b> to choose a song.</li><li>When a song ends, what plays next follows your <b>Repeat</b> choice.</li></ol>
 <h3>Main controls</h3><div class="hg"><div><b>⏮ ⏭</b>Previous and next song. Previous restarts the song first if it has played for 3 seconds.</div><div><b>▶ ⏸</b>Play and pause.</div><div><b>Progress bar</b>Drag to jump anywhere in the song.</div><div><b>☰ Songs</b>All songs of this playlist. Tap one to play it.</div></div>
+<h3>Like, repeat and full screen</h3><div class="hg"><div><b>♡ Like</b>The heart at the top right of the screen. Every song you like goes into the <b>❤️ Liked Songs</b> playlist.</div><div><b>⛶ Full screen</b>Fills the whole screen. Tap it again to come back.</div><div><b>🔂 Repeat this song</b>The same song plays again and again.</div><div><b>🔁 Loop this playlist</b>Songs play in order and the first song starts after the last one.</div><div><b>⏭️ Next playlist</b>When a playlist ends, the next playlist starts by itself.</div></div><p>Tap <b>🔁 Repeat</b> at the bottom to choose.</p>
 <h3>Change the song order</h3><p>Tap <b>↕ Order</b>, then use ▲ and ▼. <b>🔀 Shuffle</b> mixes the order and <b>↺ Reset</b> restores it. Your order is saved on this device.</p>
 <h3>Volume</h3><p>Tap <b>🔊</b> for the volume card: big slider, − and +, quick presets and Mute. iPhones don't let websites change the volume, so use the side buttons there.</p>
 <h3>Sound effects (equalizer)</h3><p>Tap <b>🎚️ Effects</b>, pick a style, and slide <b>Intensity</b>. The little graph shows the live sound so you can see it working.</p>
@@ -504,10 +554,10 @@ const HELP=`<button id="hx" aria-label="Close">✕</button>
 <h3>Download</h3><p>Tap <b>⬇ Save</b> (or the ⬇ next to a song) and the song downloads with the name shown on screen. It works for songs kept in this site's songs folder.</p>
 <h3>Custom playlists and All Songs</h3><p>Open <b>Playlist</b> and tap <b>➕ Create custom playlist</b>. Type a name, tick the songs you like from every playlist, and save. Your playlists appear in the list with ✎ to edit and 🗑 to delete. <b>🎵 All Songs</b> is always the last playlist and holds every song from every playlist.</p>
 <h3>Themes</h3><p>Tap <b>🎨 Theme</b>. <b>Auto</b> gives each playlist its own look. Some themes are completely different screens:</p>
-<div class="hg"><div><b>📻 Radio Tuner</b>Drag the needle across the dial to tune a song.</div><div><b>🪐 Solar Orbit</b>Every song is a planet. Tap one to play it.</div><div><b>🎛️ Beat Pads</b>Tap glowing pads to launch songs.</div><div><b>⌨️ Command Line</b>Type commands like <code>play 2</code>, <code>vol 60</code>, <code>eq mega 80</code>. Type <code>help</code>.</div><div><b>🎚️ DJ Console</b>Drag the platter to scrub the song. Turn the knobs for bass, mid and treble. Move the fader for volume.</div></div>
+<div class="hg"><div><b>📻 Radio Tuner</b>Drag the needle across the dial to tune a song.</div><div><b>🪐 Solar Orbit</b>Every song is a planet. Tap one to play it.</div><div><b>⌨️ Command Line</b>Type commands like <code>play 2</code>, <code>vol 60</code>, <code>eq mega 80</code>. Type <code>help</code>.</div><div><b>🎚️ DJ Console</b>Drag the platter to scrub the song. Turn the knobs for bass, mid and treble. Move the fader for volume.</div></div>
 <h3>Background play</h3><p>Music keeps playing when you switch apps or turn off the screen, and you get play, pause and skip on the lock screen. It stops only when you close the browser. If it ever stops with the screen off while an effect is on, set the effect back to Normal.</p>
 <h3>Feedback</h3><p>Tap <b>💬 Feedback</b> on the side. Your name is optional, so you can stay anonymous.</p>
-<h3>Laptop shortcuts</h3><p><code>Space</code> play or pause, <code>←</code> <code>→</code> previous or next, <code>↑</code> <code>↓</code> volume, <code>Esc</code> close menus.</p>`;
+<h3>Laptop shortcuts</h3><p><code>Space</code> play or pause, <code>←</code> <code>→</code> go back or forward 5 seconds, <code>↑</code> <code>↓</code> volume, <code>Esc</code> close menus. To change the song, use the ⏮ ⏭ buttons or the media keys on your keyboard.</p>`;
 document.body.insertAdjacentHTML('beforeend',`<div class="helpov" id="help"><div class="hbox">${HELP}</div></div>`);
 $('#helpb').onclick=()=>{closeDD();$('#fbc').classList.remove('open');$('#help').classList.add('open')};
 
@@ -563,12 +613,14 @@ $('#fbf').addEventListener('submit',async e=>{
 /* ---------- Buttons, dropdowns, keyboard ---------- */
 $('#play').onclick=toggle;$('#next').onclick=next;$('#prev').onclick=prev;$('#dbtn').onclick=()=>download(si);
 const closeDD=except=>$$('.dd').forEach(d=>d!==except&&d.classList.remove('open'));
-[['#pbtn','#ddP'],['#sbtn','#ddS'],['#tbtn','#ddT'],['#obtn','#ddO'],['#rbtn','#ddR'],['#vbtn','#ddV'],['#ebtn','#ddE']].forEach(([b,d])=>$(b).onclick=()=>{closeDD($(d));$(d).classList.toggle('open');$('#fbc').classList.remove('open')});
+[['#pbtn','#ddP'],['#sbtn','#ddS'],['#tbtn','#ddT'],['#obtn','#ddO'],['#rbtn','#ddR'],['#rpbtn','#ddRp'],['#vbtn','#ddV'],['#ebtn','#ddE']].forEach(([b,d])=>$(b).onclick=()=>{closeDD($(d));$(d).classList.toggle('open');$('#fbc').classList.remove('open')});
 document.addEventListener('click',e=>{
   const g=s=>e.target.closest(s);let x;
   if(x=g('[data-dl]')){download(+x.dataset.dl);return}
+  if(g('#likeb'))return toggleLike();
+  if(g('#fsb'))return toggleFS();
+  if(x=g('[data-rp]')){setRepeat(x.dataset.rp);closeDD();return}
   if(x=g('[data-pi]'))return load(+x.dataset.pi,true);
-  if(x=g('[data-pad]'))return load(+x.dataset.pad,true);
   if(g('#hx')||(e.target.id==='help'))return $('#help').classList.remove('open');
   if(x=g('[data-up]'))return move(+x.dataset.up,-1);
   if(x=g('[data-dn]'))return move(+x.dataset.dn,1);
@@ -594,12 +646,17 @@ document.addEventListener('change',e=>{
   if(c.checked)OUT.sel.add(c.dataset.d);else if(OUT.sel.size>1)OUT.sel.delete(c.dataset.d);else c.checked=true;
   store.set('out',JSON.stringify([...OUT.sel]));applyOut();
 });
+function seekBy(d){                                   // ← and → skip inside the song, they do not change the song
+  if(!au.duration||!au.getAttribute('src'))return;
+  au.currentTime=Math.max(0,Math.min(au.duration,au.currentTime+d));
+  flash(d>0?'⏩ +'+d+'s':'⏪ −'+(-d)+'s');
+}
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeDD();$('#fbc').classList.remove('open');$('#help').classList.remove('open');return}
   const a=document.activeElement,t=a&&a.tagName;
   if((t==='TEXTAREA')||(t==='INPUT'&&!/range|checkbox/.test(a.type)))return;
   if(e.code==='Space'){e.preventDefault();toggle()}
-  else if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();
+  else if(e.key==='ArrowRight'){e.preventDefault();seekBy(5)}else if(e.key==='ArrowLeft'){e.preventDefault();seekBy(-5)}
   else if(e.key==='ArrowUp'){e.preventDefault();setVol(+$('#vol').value+10)}
   else if(e.key==='ArrowDown'){e.preventDefault();setVol(+$('#vol').value-10)}
 });

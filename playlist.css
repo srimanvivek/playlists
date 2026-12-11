@@ -345,7 +345,7 @@ input[type=range]::-moz-range-track{background:transparent}
   .top{flex-wrap:wrap}.top .lbl{display:none}.ddb{padding:11px 13px}
   .top #ddP{order:9;width:100%}.top #ddP .ddb{width:100%;max-width:none;text-align:left}
   .top .dd{position:static}.top .ddl{left:0;right:0;width:auto;top:calc(100% + 8px)}
-  .ctrl{grid-template-columns:repeat(5,1fr);gap:8px;padding:12px}
+  .ctrl{grid-template-columns:repeat(6,1fr);gap:6px;padding:12px}
   .main{grid-column:1/-1;order:-1;justify-content:center;gap:20px}
   .gl,.gr{display:contents}
   .ctrl .dd{position:static}.tb{width:100%;min-width:0;padding:8px 2px;font-size:10px}
@@ -376,16 +376,14 @@ body[data-theme=paper] .ddl,body[data-theme=paper] .fbcard{box-shadow:0 16px 44p
 .vtop .mini{flex:none;padding:9px 18px}
 
 /* =====================================================================
-   LAYOUT THEMES: completely different screens (radio, orbit, pads, cli, dj)
+   LAYOUT THEMES: completely different screens (radio, orbit, cli, dj)
    ===================================================================== */
 @keyframes twk{from{opacity:.75}to{opacity:1}}
-@keyframes led{from{height:6px}to{height:26px}}
-@keyframes padhit{to{filter:brightness(1.4)}}
-body[data-theme=radio] .art,body[data-theme=orbit] .art,body[data-theme=pads] .art,body[data-theme=cli] .art,body[data-theme=dj] .art{display:block;width:100%}
-body[data-theme=radio] .disc,body[data-theme=orbit] .disc,body[data-theme=pads] .disc,body[data-theme=cli] .disc,body[data-theme=dj] .disc{display:none}
-body[data-theme=orbit] .tag,body[data-theme=pads] .tag,body[data-theme=dj] .tag,body[data-theme=cli] .tag,body[data-theme=cli] h1,body[data-theme=cli] .sub{display:none}
-body[data-theme=orbit] h1,body[data-theme=pads] h1,body[data-theme=dj] h1{font-size:clamp(18px,3.6vw,26px)}
-body[data-theme=radio] .meta,body[data-theme=orbit] .meta,body[data-theme=pads] .meta,body[data-theme=cli] .meta,body[data-theme=dj] .meta{overflow:auto;padding-top:34px}
+body[data-theme=radio] .art,body[data-theme=orbit] .art,body[data-theme=cli] .art,body[data-theme=dj] .art{display:block;width:100%}
+body[data-theme=radio] .disc,body[data-theme=orbit] .disc,body[data-theme=cli] .disc,body[data-theme=dj] .disc{display:none}
+body[data-theme=orbit] .tag,body[data-theme=dj] .tag,body[data-theme=cli] .tag,body[data-theme=cli] h1,body[data-theme=cli] .sub{display:none}
+body[data-theme=orbit] h1,body[data-theme=dj] h1{font-size:clamp(18px,3.6vw,26px)}
+body[data-theme=radio] .meta,body[data-theme=orbit] .meta,body[data-theme=cli] .meta,body[data-theme=dj] .meta{overflow:auto;padding-top:34px}
 body[data-theme=cli] .meta{align-items:stretch;justify-content:flex-start}
 body[data-theme=radio] .hud,body[data-theme=cli] .hud{display:none}
 
@@ -424,19 +422,6 @@ body[data-theme=orbit] .bgfx{background:radial-gradient(1.5px 1.5px at 8% 18%,#f
 .pl.on i{filter:drop-shadow(0 0 12px var(--c2))}
 
 /* BEAT PADS: a launchpad of songs */
-body[data-theme=pads]{--bg:#09090f;--panel:#13131c;--line:#2b2b3d;--c1:#ff3d81;--c2:#2de2e6;--mut:#8c8ca8}
-body[data-theme=pads] .bgfx{background:radial-gradient(circle at 50% 0,#ff3d8122,transparent 55%),linear-gradient(#1b1b2a 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#1b1b2a 1px,transparent 1px) 0 0/36px 36px,#09090f}
-.padgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,44%),1fr));gap:12px;width:min(660px,94%);margin:0 auto}
-.pad{aspect-ratio:1.15;border-radius:14px;border:2px solid hsl(var(--h) 75% 45%);background:linear-gradient(145deg,hsl(var(--h) 60% 16%),hsl(var(--h) 60% 9%));color:#fff;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:10px;text-align:left;box-shadow:inset 0 0 18px hsl(var(--h) 80% 30%/.35);transition:transform .1s}
-.pad:active{transform:scale(.93)}
-.pad b{font:700 13px 'JetBrains Mono',monospace;color:hsl(var(--h) 90% 72%)}
-.pad span{font-size:13px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.pad.on{background:linear-gradient(145deg,hsl(var(--h) 85% 55%),hsl(var(--h) 85% 38%));box-shadow:0 0 28px hsl(var(--h) 100% 60%/.8),inset 0 0 18px #fff4;border-color:#fff}
-.pad.hit{animation:padhit .45s ease-in-out infinite alternate}
-.leds{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:28px;margin-top:16px}
-.leds i{width:10px;height:6px;border-radius:3px;background:#2a2a3d}
-.playing .leds i{background:var(--c2);animation:led .6s ease-in-out infinite alternate}
-.leds i:nth-child(3n){animation-delay:-.2s!important}.leds i:nth-child(3n+1){animation-delay:-.4s!important}.leds i:nth-child(5n){animation-duration:.45s!important}
 
 /* COMMAND LINE: type real commands */
 body[data-theme=cli]{--bg:#0b0b0b;--panel:#0f120f;--line:#1c4a1c;--c1:#33ff66;--c2:#ffcc00;--mut:#5f9f6f;--hf:'JetBrains Mono',monospace}
@@ -507,6 +492,23 @@ body[data-theme=dj] .bgfx{background:radial-gradient(circle at 20% 85%,#00d9ff22
 .pl.sm i{font-size:26px}
 .dial.many .stn b{display:none}
 .dial.many .stn em{width:12px;height:12px;font-size:0;border-width:1px;margin-top:10px}
-.padgrid.many{grid-template-columns:repeat(auto-fit,minmax(min(86px,30%),1fr));gap:8px}
-.padgrid.many .pad{padding:7px}.padgrid.many .pad span{font-size:11px}
 body[data-theme=paper] .cpbox{box-shadow:0 20px 60px #1b223633}
+
+
+/* ---------- Like + Full screen buttons on the screen ---------- */
+.scbar{position:absolute;top:10px;right:10px;z-index:5;display:flex;gap:8px}
+.sbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--panel) 78%,transparent);border:1px solid var(--line);color:var(--tx);cursor:pointer;font-size:21px;line-height:1;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sbtn:hover{border-color:var(--c1);color:var(--c1)}
+.sbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#likeb.on{color:#ff4d6d;border-color:#ff4d6d;text-shadow:0 0 12px #ff4d6d99}
+#likeb:disabled{opacity:.4;cursor:not-allowed}
+#likeb.pop{animation:likepop .38s ease}
+@keyframes likepop{40%{transform:scale(1.35)}}
+
+/* ---------- Repeat card ---------- */
+.it.rp{align-items:flex-start}
+.it.rp b{font-size:18px;min-width:30px}
+.it.rp span{white-space:normal;overflow:visible}
+.it.rp strong{display:block;font-size:14px;font-weight:600}
+.it.rp small{display:block;margin-top:2px;line-height:1.4}
+.it.rp i{color:var(--c1);font-size:15px}

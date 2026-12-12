@@ -25,7 +25,6 @@ const THEMES={
   love:{n:'Love Letter',emoji:'💞',vis:'heart',amp:1,tag:'♥ dil se dil tak ♥',hint:'Pyaar wale gaane',sw:['#ff5c8a','#ff9ec0']},
   paper:{n:'Clean Light',emoji:'☁️',vis:'wave',amp:1,tag:'now playing',hint:'Simple and bright',sw:['#6c5ce7','#ff6b9d']},
   radio:{n:'Radio Tuner',emoji:'📻',vis:'none',tag:'FM STEREO // tune the dial',hint:'Drag the needle to tune a song',sw:['#ffb74d','#e53935']},
-  orbit:{n:'Solar Orbit',emoji:'🪐',vis:'none',tag:'> ORBIT // tap a planet',hint:'Every song is a planet',sw:['#8ab4ff','#ffd479']},
   cli:{n:'Command Line',emoji:'⌨️',vis:'none',tag:'',hint:'',sw:['#33ff66','#ffcc00']},
   dj:{n:'DJ Console',emoji:'🎚️',vis:'none',tag:'DECK A // scratch the platter',hint:'Drag the platter to scrub. Turn the knobs for EQ.',sw:['#00d9ff','#ff2d95']}
 };
@@ -45,14 +44,12 @@ const ART={
 const POW=['POW!','BOOM!','ZAP!','WOW!','YEAH!','BAM!'];
 
 /* ---------- Layout themes: completely different screens with their own interaction ---------- */
-const BASSY=['boombox','orbit','dj'];
+const BASSY=['boombox','dj'];
 let artSig='';
 const LAYOUT={
   radio:()=>{const L=songs(),n=Math.max(L.length,1),pos=i=>(i+.5)/n*100,fq=p=>(88+p/100*20).toFixed(1);
     return `<div class="rdo"><div class="dial${L.length>9?' many':''}" id="dial"><div class="scale"></div>${L.map((s,i)=>`<span class="stn ${i==si?'on':''}" style="left:${pos(i)}%"><b>${fq(pos(i))}</b><em>${i+1}</em></span>`).join('')}<i class="ndl" id="ndl" style="left:${pos(si)}%"></i></div>
      <div class="rrow"><div class="rknob" id="rknob" style="--r:${pos(si)/100*270-135}deg"></div><div class="rfreq" id="rfreq">FM ${fq(pos(si))}</div><div class="rlamp ${playing?'on':''}"></div></div></div>`},
-  orbit:()=>{const L=songs(),R=Math.max(1,Math.min(6,Math.ceil(L.length/6)));
-    return `<div class="orb" id="orb">${Array.from({length:R},(_,k)=>{const f=.3+k*(.6/R);return `<i class="ring" style="width:${f*100}%;height:${f*85}%"></i>`}).join('')}<div class="sun">☀️</div>${L.map((s,i)=>`<button class="pl ${i==si?'on':''}${L.length>12?' sm':''}" data-pi="${i}"><i>${['🪐','🌍','🌕','🔴','🟠','🟣','🔵','🟢'][i%8]}</i><span>${esc(sname(s,i))}</span></button>`).join('')}</div>`},
   cli:()=>`<div class="cli"><div class="clog" id="clog"></div><div class="cin"><b>$</b><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command, e.g. help" aria-label="Command"></div></div>`,
   dj:()=>{const L=songs(),n=Math.max(L.length,1),cur=L[si],nx=L[(si+1)%n],kv=[EQ.cus[0],EQ.cus[2],EQ.cus[3]];
     return `<div class="djw"><div class="dk"><div class="plat ${playing?'spin':''}" id="plat"><div class="plab">A</div></div><small>${cur?esc(sname(cur,si)):'no song'}</small></div>
@@ -64,11 +61,6 @@ function drawArt(){
   const sig=k==='cli'?'cli':k+'|'+songs().map((s,i)=>sname(s,i)).join('|')+'|'+si+'|'+playing;
   if(sig===artSig)return;artSig=sig;artEl.innerHTML=LAYOUT[k]();
   if(k==='cli'&&!$('#clog').textContent)clog('Vivek player. Type "help" to see the commands.\n');
-}
-function placePlanets(){
-  const o=$('#orb');if(!o)return;const w=o.clientWidth/2,h=o.clientHeight/2,L=$$('.pl',o),R=Math.max(1,Math.min(6,Math.ceil(L.length/6)));
-  L.forEach((p,i)=>{const ring=i%R,f=.3+ring*(.6/R),rx=w*f,ry=h*f*.85,a=t*(.32-ring*.04)+i*2.399,on=i==si,sz=L.length>12?.78:1;
-    p.style.transform=`translate(${w+Math.cos(a)*rx-26}px,${h+Math.sin(a)*ry-26}px) scale(${on?1.35:sz})`;p.style.zIndex=on?9:(Math.sin(a)>0?3:1)});
 }
 /* Radio needle, DJ knobs and DJ platter all use dragging */
 let drag=null;
@@ -165,7 +157,8 @@ $('#ddP').insertAdjacentHTML('beforebegin',
   <div class="dd" id="ddO"><button class="ddb mono" id="obtn" aria-haspopup="listbox">🔈 <span class="lbl">Output</span> ▾</button><div class="ddl" id="olist"></div></div>`);
 $('#screen').insertAdjacentHTML('afterbegin','<div class="fx"><i></i><i></i><i></i></div>');
 $('#screen').insertAdjacentHTML('beforeend','<div class="hud"></div>');
-$('#screen').insertAdjacentHTML('beforeend',`<div class="scbar"><button class="sbtn" id="likeb" aria-label="Like this song" aria-pressed="false">♡</button><button class="sbtn" id="fsb" aria-label="Full screen" title="Full screen"></button></div>`);
+$('#screen').insertAdjacentHTML('beforeend','<div class="quote" id="quote"><span></span></div>');
+$('#screen').insertAdjacentHTML('beforeend',`<div class="scbar"><button class="sbtn pill" id="searchb" aria-expanded="false" title="Search for a song">🔍 Search</button><button class="sbtn pill" id="deckb" aria-expanded="false" title="Choose the part of the song and the next song">✂ Trim &amp; Next</button><button class="sbtn" id="likeb" aria-label="Like this song" aria-pressed="false">♡</button><button class="sbtn" id="fsb" aria-label="Full screen" title="Full screen"></button></div>`);
 $('#disc').insertAdjacentHTML('afterend','<div class="art" id="art"></div>');
 const BANDS=[80,250,1000,3500,10000],BL=['80','250','1k','3.5k','10k'];
 $('.ctrl').innerHTML=`
@@ -202,7 +195,7 @@ const curTheme=()=>pick!=='auto'&&THEMES[pick]?pick:tkey((PL[pi]||{}).theme);
 function applyTheme(){
   const k=curTheme();document.body.dataset.theme=k;
   const cs=getComputedStyle(document.body);c1=cs.getPropertyValue('--c1').trim();c2=cs.getPropertyValue('--c2').trim();
-  artSig='';artEl.innerHTML=ART[k]?ART[k]():'';ascEl=$('#asc');boomOn=BASSY.includes(k);
+  artSig='';artEl.innerHTML=ART[k]?ART[k]():'';ascEl=$('#asc');boomOn=BASSY.includes(k);if(typeof deckRedraw==='function')setTimeout(deckRedraw,0);
   $('#tlist').innerHTML=`<p class="hd">Pick a vibe</p><button class="it ${pick==='auto'?'on':''}" data-t="auto"><b>✨</b><span>Auto (match playlist)</span></button>`+
    Object.entries(THEMES).map(([id,t])=>`<button class="it ${pick===id?'on':''}" data-t="${id}"><span class="sw"><u style="background:${t.sw[0]}"></u><u style="background:${t.sw[1]}"></u></span><span>${t.emoji} ${t.n}</span></button>`).join('');
 }
@@ -225,7 +218,7 @@ function ui(){
   const lb=$('#likeb');if(lb){const on=isLiked(s);lb.classList.toggle('on',on);lb.textContent=on?'♥':'♡';lb.disabled=!(s&&s.src);lb.setAttribute('aria-pressed',on);const tt=on?'Remove from Liked Songs':'Like this song';lb.title=tt;lb.setAttribute('aria-label',tt)}
   $('#rpico').textContent=REP.find(r=>r.id===rep).e;
   $('#rplist').innerHTML='<p class="hd">When a song ends</p>'+REP.map(r=>`<button class="it rp ${rep===r.id?'on':''}" data-rp="${r.id}"><b>${r.e}</b><span><strong>${r.n}</strong><small>${r.d}</small></span>${rep===r.id?'<i>✓</i>':''}</button>`).join('');
-  drawArt();syncEQui();
+  drawArt();syncEQui();deckRender();
   if('mediaSession' in navigator&&s){
     navigator.mediaSession.metadata=new MediaMetadata({title:nm,artist:(PL[pi]||{}).name||'',album:'Vivek | Playlist'});
     navigator.mediaSession.playbackState=playing?'playing':'paused';
@@ -237,7 +230,7 @@ function flash(t){setStatus(t);setTimeout(()=>{if(status===t){status='';ui()}},t
 /* ---------- Player ---------- */
 function load(i,go){
   const list=songs();if(!list.length){au.removeAttribute('src');playing=false;syncSrc();ui();return}
-  si=(i+list.length)%list.length;status='';
+  si=(i+list.length)%list.length;status='';fired=false;needIn=true;nextPick=null;if(typeof newQuote==='function')newQuote();
   const src=file(CONFIG.songFolder,list[si].src);
   if(src)au.src=src;else au.removeAttribute('src');
   au.load();playing=false;syncSrc();ui();
@@ -255,9 +248,9 @@ function doPlay(){
   if(p&&p.then)p.then(()=>{playing=true;status='';ui()}).catch(()=>{playing=false;setStatus('Cannot play this song right now');ui()});
 }
 function toggle(){if(playing){au.pause();playing=false;ui()}else start()}
-const next=()=>load(si+1,true);
-const prev=()=>{if(au.currentTime>3){au.currentTime=0}else load(si-1,true)};
-function setPlaylist(i,go){syncLiked();pi=i;store.set('pl',plKey(PL[i]));loadOrd();load(0,go)}
+const next=()=>{const p=nextPick!=null?ord.indexOf(nextPick):-1;load(p>=0?p:si+1,true)};     // the song picked in the Up next card, else the following one
+const prev=()=>{const c=clipOf(songs()[si]),a=c?c.a:0;if(au.currentTime>a+3){au.currentTime=a}else load(si-1,true)};
+function setPlaylist(i,go){syncLiked();nextPick=null;pi=i;store.set('pl',plKey(PL[i]));loadOrd();load(0,go)}
 
 /* ---------- Repeat: what happens when a song ends ---------- */
 const REP=[
@@ -269,16 +262,21 @@ let rep=REP.some(r=>r.id===store.get('rep'))?store.get('rep'):'list';
 const playable=p=>(p.songs||[]).some(s=>s&&s.src);
 function nextPlaylist(){for(let k=1;k<=PL.length;k++){const j=(pi+k)%PL.length;if(playable(PL[j]))return j}return pi}
 function setRepeat(m){rep=m;store.set('rep',m);ui();flash(REP.find(r=>r.id===m).n)}
-au.addEventListener('ended',()=>{
+let fired=false,needIn=false,nextPick=null;               // nextPick = the song chosen in the Up next card (its place in the saved order)
+function restartClip(){const c=clipOf(songs()[si]);fired=false;au.currentTime=c?c.a:0;start()}
+function songDone(){                                         // a song reached its end (or the end of the part chosen for it)
+  if(fired)return;fired=true;
   const n=songs().length;
-  if(rep==='one'||n<2&&rep==='list'){au.currentTime=0;start();return}
+  if(nextPick!=null&&ord.indexOf(nextPick)>=0){next();return}
+  if(rep==='one'||n<2&&rep==='list'){restartClip();return}
   if(rep==='all'&&si>=n-1){
     const j=nextPlaylist();
-    if(j===pi){n>1?next():(au.currentTime=0,start())}
+    if(j===pi){n>1?next():restartClip()}
     else{setPlaylist(j,false);const f=songs().findIndex(s=>s&&s.src);load(f<0?0:f,true);flash('▶ Next playlist: '+PL[j].name)}
     return}
   next();                                            // next song starts by itself
-});
+}
+au.addEventListener('ended',songDone);
 
 /* ---------- Like + Full screen ---------- */
 function toggleLike(){
@@ -544,6 +542,8 @@ const HELP=`<button id="hx" aria-label="Close">✕</button>
 <h3>Quick start</h3><ol><li>Tap <b>Playlist</b> (top) and pick a mood.</li><li>Press the big <b>▶</b>, or tap <b>☰ Songs</b> to choose a song.</li><li>When a song ends, what plays next follows your <b>Repeat</b> choice.</li></ol>
 <h3>Main controls</h3><div class="hg"><div><b>⏮ ⏭</b>Previous and next song. Previous restarts the song first if it has played for 3 seconds.</div><div><b>▶ ⏸</b>Play and pause.</div><div><b>Progress bar</b>Drag to jump anywhere in the song.</div><div><b>☰ Songs</b>All songs of this playlist. Tap one to play it.</div></div>
 <h3>Like, repeat and full screen</h3><div class="hg"><div><b>♡ Like</b>The heart at the top right of the screen. Every song you like goes into the <b>❤️ Liked Songs</b> playlist.</div><div><b>⛶ Full screen</b>Fills the whole screen. Tap it again to come back.</div><div><b>🔂 Repeat this song</b>The same song plays again and again.</div><div><b>🔁 Loop this playlist</b>Songs play in order and the first song starts after the last one.</div><div><b>⏭️ Next playlist</b>When a playlist ends, the next playlist starts by itself.</div></div><p>Tap <b>🔁 Repeat</b> at the bottom to choose.</p>
+<h3>Search and quotes</h3><p>Tap <b>🔍 Search</b> on the screen and start typing. Songs that begin with your letters appear at once, and the list gets shorter with every letter. Tap a song (or press Enter for the first one) to play it. A new quote shows with every song.</p>
+<h3>Song part and Up next</h3><p>Tap <b>✂ Trim &amp; Next</b> at the top right of the screen to open a small panel (it stays hidden until you open it, and <b>✕</b> closes it). It shows the waveform of the song. Drag the two handles (<b>IN</b> and <b>OUT</b>) to choose which part you want, and only that part will play. Tap the graph to jump inside the song. <b>IN</b> and <b>OUT</b> buttons set a handle at the playing moment, and <b>Full song</b> removes your choice. Every song remembers its own part on this device.</p><p>The <b>Up next</b> tab shows the song that comes next. Tap <b>⇄ Change</b> to pick a different next song without touching the one that is playing, and set the part of that song too.</p>
 <h3>Change the song order</h3><p>Tap <b>↕ Order</b>, then use ▲ and ▼. <b>🔀 Shuffle</b> mixes the order and <b>↺ Reset</b> restores it. Your order is saved on this device.</p>
 <h3>Volume</h3><p>Tap <b>🔊</b> for the volume card: big slider, − and +, quick presets and Mute. iPhones don't let websites change the volume, so use the side buttons there.</p>
 <h3>Sound effects (equalizer)</h3><p>Tap <b>🎚️ Effects</b>, pick a style, and slide <b>Intensity</b>. The little graph shows the live sound so you can see it working.</p>
@@ -554,7 +554,7 @@ const HELP=`<button id="hx" aria-label="Close">✕</button>
 <h3>Download</h3><p>Tap <b>⬇ Save</b> (or the ⬇ next to a song) and the song downloads with the name shown on screen. It works for songs kept in this site's songs folder.</p>
 <h3>Custom playlists and All Songs</h3><p>Open <b>Playlist</b> and tap <b>➕ Create custom playlist</b>. Type a name, tick the songs you like from every playlist, and save. Your playlists appear in the list with ✎ to edit and 🗑 to delete. <b>🎵 All Songs</b> is always the last playlist and holds every song from every playlist.</p>
 <h3>Themes</h3><p>Tap <b>🎨 Theme</b>. <b>Auto</b> gives each playlist its own look. Some themes are completely different screens:</p>
-<div class="hg"><div><b>📻 Radio Tuner</b>Drag the needle across the dial to tune a song.</div><div><b>🪐 Solar Orbit</b>Every song is a planet. Tap one to play it.</div><div><b>⌨️ Command Line</b>Type commands like <code>play 2</code>, <code>vol 60</code>, <code>eq mega 80</code>. Type <code>help</code>.</div><div><b>🎚️ DJ Console</b>Drag the platter to scrub the song. Turn the knobs for bass, mid and treble. Move the fader for volume.</div></div>
+<div class="hg"><div><b>📻 Radio Tuner</b>Drag the needle across the dial to tune a song.</div><div><b>⌨️ Command Line</b>Type commands like <code>play 2</code>, <code>vol 60</code>, <code>eq mega 80</code>. Type <code>help</code>.</div><div><b>🎚️ DJ Console</b>Drag the platter to scrub the song. Turn the knobs for bass, mid and treble. Move the fader for volume.</div></div>
 <h3>Background play</h3><p>Music keeps playing when you switch apps or turn off the screen, and you get play, pause and skip on the lock screen. It stops only when you close the browser. If it ever stops with the screen off while an effect is on, set the effect back to Normal.</p>
 <h3>Feedback</h3><p>Tap <b>💬 Feedback</b> on the side. Your name is optional, so you can stay anonymous.</p>
 <h3>Laptop shortcuts</h3><p><code>Space</code> play or pause, <code>←</code> <code>→</code> go back or forward 5 seconds, <code>↑</code> <code>↓</code> volume, <code>Esc</code> close menus. To change the song, use the ⏮ ⏭ buttons or the media keys on your keyboard.</p>`;
@@ -617,10 +617,14 @@ const closeDD=except=>$$('.dd').forEach(d=>d!==except&&d.classList.remove('open'
 document.addEventListener('click',e=>{
   const g=s=>e.target.closest(s);let x;
   if(x=g('[data-dl]')){download(+x.dataset.dl);return}
+  if(x=g('[data-sr]'))return playFound(+x.dataset.sr);
+  if(x=g('[data-mk]'))return markClip(x.dataset.mk);
+  if(x=g('[data-rs]'))return resetClip(+x.dataset.rs);
+  if(x=g('[data-np]')){pickNext(+x.dataset.np);closeDD();return}
+  if(g('#npauto')){pickNext(-1);closeDD();return}
   if(g('#likeb'))return toggleLike();
   if(g('#fsb'))return toggleFS();
   if(x=g('[data-rp]')){setRepeat(x.dataset.rp);closeDD();return}
-  if(x=g('[data-pi]'))return load(+x.dataset.pi,true);
   if(g('#hx')||(e.target.id==='help'))return $('#help').classList.remove('open');
   if(x=g('[data-up]'))return move(+x.dataset.up,-1);
   if(x=g('[data-dn]'))return move(+x.dataset.dn,1);
@@ -652,7 +656,7 @@ function seekBy(d){                                   // ← and → skip inside
   flash(d>0?'⏩ +'+d+'s':'⏪ −'+(-d)+'s');
 }
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeDD();$('#fbc').classList.remove('open');$('#help').classList.remove('open');return}
+  if(e.key==='Escape'){closeDD();closePanels();$('#fbc').classList.remove('open');$('#help').classList.remove('open');return}
   const a=document.activeElement,t=a&&a.tagName;
   if((t==='TEXTAREA')||(t==='INPUT'&&!/range|checkbox/.test(a.type)))return;
   if(e.code==='Space'){e.preventDefault();toggle()}
@@ -679,6 +683,7 @@ const lvl=(i,k=.7)=>.04+E*(.3+.7*Math.abs(Math.sin(t*3+i*k)*Math.cos(t*1.7+i*.31
 const CH='ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾅﾆﾇﾈ0123456789:=*+<>'.split('');
 function heart(x,y,s){cx.beginPath();for(let a=0;a<=6.3;a+=.15){const px=16*Math.pow(Math.sin(a),3),py=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));a?cx.lineTo(x+px*s,y+py*s):cx.moveTo(x+px*s,y+py*s)}cx.closePath()}
 function frame(now){
+  deckTick();
   E+=((playing?1:.1)-E)*.05;t+=.016*(calm?.3:1)*(.4+E*1.6);
   cx.clearRect(0,0,W,H);const k=curTheme(),T=THEMES[k],mode=T.vis,amp=T.amp||1;cx.globalAlpha=.85;
   if(mode==='none'){}
@@ -727,7 +732,6 @@ function frame(now){
     ascEl.textContent=out+'▔'.repeat(cols);
   }
   if(boomOn&&artEl)artEl.style.setProperty('--bass',(playing?E*lvl(0,.5)*1.6:0).toFixed(2));
-  if(k==='orbit')placePlanets();
   if($('#ddE').classList.contains('open')){                       // live spectrum inside the Effects card
     const c=$('#espec'),x=c.getContext('2d'),an=au._eq&&au._eq.n.an;x.clearRect(0,0,c.width,c.height);
     if(an){const d=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(d);const n=32,w=c.width/n;x.fillStyle=c1;
@@ -736,6 +740,228 @@ function frame(now){
   }
   requestAnimationFrame(frame);
 }
+
+
+/* ---------- Song parts (wave graph), Up next card ---------- */
+const CLIPS=(()=>{try{const o=JSON.parse(store.get('clips')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})();
+function clipOf(s){const c=s&&s.src&&CLIPS[songKey(s)];return Array.isArray(c)&&c.length===2&&c[1]>c[0]?{a:+c[0],b:+c[1]}:null}
+function saveClip(s,a,b,d){const k=songKey(s);if(a<=.4&&b>=d-.4)delete CLIPS[k];else CLIPS[k]=[+a.toFixed(2),+b.toFixed(2)];store.set('clips',JSON.stringify(CLIPS))}
+const NB=120;let _ac=null;
+const WAVES=new Map();let wq=Promise.resolve();
+function pseudoPeaks(key){let h=2166136261;for(const ch of key){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}
+  const r=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%1000)/1000},p=[];let v=.5;
+  for(let i=0;i<NB;i++){v=v*.65+r()*.7;const env=Math.min(1,.4+i/10,.4+(NB-i)/14);p.push(Math.max(.12,Math.min(1,v*env)))}return p}
+const metaDur=src=>new Promise(res=>{const a=new Audio();let d=false;const f=v=>{if(d)return;d=true;a.src='';res(v)};a.preload='metadata';
+  a.onloadedmetadata=()=>f(isFinite(a.duration)?a.duration:0);a.onerror=()=>f(0);setTimeout(()=>f(0),6000);a.src=src});
+async function decodeWave(src,k){
+  try{
+    if(location.protocol==='file:')throw 0;
+    const r=await fetch(src);if(!r.ok)throw 0;
+    const buf=await r.arrayBuffer();_ac=_ac||new AC();
+    const ab=await new Promise((res,rej)=>{const p=_ac.decodeAudioData(buf,res,rej);if(p&&p.catch)p.catch(rej)});
+    const d=ab.getChannelData(0),seg=Math.floor(d.length/NB),step=Math.max(1,Math.floor(seg/250)),pk=[];let mx=0;
+    for(let i=0;i<NB;i++){let m=0;for(let q=i*seg;q<(i+1)*seg;q+=step){const v=Math.abs(d[q]);if(v>m)m=v}pk.push(m);if(m>mx)mx=m}
+    return{dur:ab.duration,peaks:pk.map(v=>Math.max(.08,Math.pow(v/(mx||1),.75)))}
+  }catch(e){
+    const dur=await metaDur(src);return dur?{dur,peaks:pseudoPeaks(k)}:null;
+  }
+}
+function getWave(s){
+  const k=songKey(s);if(WAVES.has(k))return WAVES.get(k);
+  const src=file(CONFIG.songFolder,s.src),job=()=>decodeWave(src,k),pr=wq.then(job,job);
+  wq=pr.catch(()=>{});WAVES.set(k,pr);return pr;
+}
+const BAR_STYLE={gameboy:'block',retro:'block',circuit:'block',matrix:'block',cli:'block',terminal:'block',love:'round',chill:'round',vinyl:'round',paper:'round',cassette:'round',radar:'line',dj:'line',radio:'line',synthwave:'mirror',cyber:'mirror',party:'mirror'};
+const RW=[];let dragW=null;
+function place(w){
+  if(!w.dur)return;const Wd=w.el.clientWidth||1;
+  [[w.hin,w.a,'IN '],[w.hout,w.b,'OUT ']].forEach(([h,t,l])=>{
+    const x=t/w.dur*Wd;h.style.left=(t/w.dur*100)+'%';const em=h.firstChild;em.textContent=l+fmt(t);
+    em.style.marginLeft=(Math.max(34,Math.min(Wd-34,x))-x)+'px'});
+}
+function drawW(w){
+  const cv=w.cv,Wd=cv.clientWidth,Hd=cv.clientHeight;if(!Wd||!Hd)return;
+  const dp=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(Wd*dp)||cv.height!==Math.round(Hd*dp)){cv.width=Math.round(Wd*dp);cv.height=Math.round(Hd*dp)}
+  const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,Wd,Hd);
+  if(!w.peaks||!w.dur)return;
+  const bw=Wd/NB,sh=BAR_STYLE[curTheme()]||'bar';
+  for(let i=0;i<NB;i++){const t=(i+.5)/NB*w.dur,on=t>=w.a&&t<=w.b,h=Math.max(3,w.peaks[i]*Hd*.94),x=i*bw+bw*.18,bwid=bw*.64,y=(Hd-h)/2;
+    g.fillStyle=on?c1:'rgba(150,160,185,.38)';
+    if(sh==='block'){const sg=6;for(let yy=y;yy<y+h-1;yy+=sg)g.fillRect(x,yy,bwid,sg-2)}          // chunky pixel blocks
+    else if(sh==='round'){g.beginPath();g.roundRect?g.roundRect(x,y,bwid,h,bwid/2):g.rect(x,y,bwid,h);g.fill()}
+    else if(sh==='line'){g.fillRect(x+bwid*.35,y,Math.max(1,bwid*.3),h)}
+    else if(sh==='mirror'){g.fillRect(x,Hd/2-h/2,bwid,h/2-1);g.globalAlpha=.45;g.fillRect(x,Hd/2+1,bwid,h/2-1);g.globalAlpha=1}
+    else g.fillRect(x,y,bwid,h)}
+}
+function lens(){RW.forEach((w,i)=>{const e=$('#dlen'+i);if(!e)return;
+  e.textContent=!w.dur?'':(w.a<=.4&&w.b>=w.dur-.4)?'Full song '+fmt(w.dur):'Playing '+fmt(w.b-w.a)+' of '+fmt(w.dur)})}
+function bindW(w,s){
+  const k=s?songKey(s):'';if(w.key===k&&(w.dur||!s))return;
+  w.key=k;w.s=s;w.dur=0;w.peaks=null;w.el.classList.add('off');
+  if(!s||!s.src){w.msg.textContent=s?'No file set for this song yet':'';drawW(w);lens();return}
+  w.msg.textContent='Reading the song…';
+  getWave(s).then(r=>{
+    if(w.key!==k)return;
+    let dur=r&&r.dur,pk=r&&r.peaks;if(!dur&&w.now&&au.duration)dur=au.duration;if(dur&&!pk)pk=pseudoPeaks(k);
+    if(!dur){w.msg.textContent='Part picker is not available for this song';return}
+    const c=clipOf(s);w.dur=dur;w.peaks=pk;w.a=c?Math.min(c.a,dur):0;w.b=c?Math.min(c.b,dur):dur;
+    w.el.classList.remove('off');w.msg.textContent='';place(w);drawW(w);lens();
+  });
+}
+function syncClips(){RW.forEach(w=>{if(!w.s||!w.dur)return;const c=clipOf(w.s);w.a=c?Math.min(c.a,w.dur):0;w.b=c?Math.min(c.b,w.dur):w.dur;place(w);drawW(w)});lens()}
+function commitClip(w){
+  saveClip(w.s,w.a,w.b,w.dur);syncClips();
+  if(w.now){const t=au.currentTime;if(t<w.a-.2)au.currentTime=w.a;else if(t>w.b&&w.b<w.dur-.3)songDone()}
+}
+const tAt=(w,e)=>{const r=w.cv.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)))*w.dur};
+function mkRW(id,now){
+  const el=$('#'+id);el.innerHTML='<canvas></canvas><i class="rph"></i><div class="hdl" data-w="a"><em></em></div><div class="hdl" data-w="b"><em></em></div><p class="rmsg"></p>';
+  const w={el,now,cv:$('canvas',el),ph:$('.rph',el),hin:$$('.hdl',el)[0],hout:$$('.hdl',el)[1],msg:$('.rmsg',el),key:'',s:null,dur:0,peaks:null,a:0,b:0};
+  const gap=()=>Math.min(3,w.dur/4);
+  el.addEventListener('pointerdown',e=>{
+    const h=e.target.closest('.hdl');
+    if(h&&w.dur){dragW={w,k:h.dataset.w};try{h.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();return}
+    if(now&&w.dur&&e.target===w.cv){au.currentTime=tAt(w,e)}                       // tap on the graph = jump there
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!dragW||dragW.w!==w)return;const t=Math.round(tAt(w,e)*10)/10;
+    if(dragW.k==='a')w.a=Math.max(0,Math.min(t,w.b-gap()));else w.b=Math.min(w.dur,Math.max(t,w.a+gap()));
+    place(w);drawW(w);lens();
+  });
+  const end=()=>{if(!dragW||dragW.w!==w)return;dragW=null;commitClip(w)};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  return w;
+}
+function markClip(which){
+  const w=RW[0];if(!w||!w.dur)return;const t=Math.round(au.currentTime*10)/10,g=Math.min(3,w.dur/4);
+  if(which==='in')w.a=Math.max(0,Math.min(t,w.b-g));else w.b=Math.min(w.dur,Math.max(t,w.a+g));
+  place(w);drawW(w);lens();commitClip(w);
+}
+function resetClip(i){const w=RW[i];if(!w||!w.dur)return;w.a=0;w.b=w.dur;place(w);drawW(w);lens();commitClip(w)}
+function pickNext(pos){nextPick=pos<0?null:ord[pos];$('#dcx').classList.remove('picking');ui()}
+function peekNext(){
+  const L=songs(),n=L.length;if(!n)return null;
+  if(nextPick!=null){const p=ord.indexOf(nextPick);if(p>=0)return{s:L[p],pos:p,picked:true}}
+  if(rep==='one')return{s:L[si],pos:si,same:true};
+  if(si+1<n)return{s:L[si+1],pos:si+1};
+  if(rep==='all'){const j=nextPlaylist();if(j!==pi){const q=(PL[j].songs||[]).find(x=>x&&x.src);if(q)return{s:q,pos:0,pl:PL[j].name}}}
+  return{s:L[0],pos:0}
+}
+function deckRender(){
+  if(!RW.length)return;
+  const L=songs(),s=L[si],pk=peekNext();
+  $('#dnm').textContent=s?sname(s,si):'No song';
+  const open=$('#deck').classList.contains('open');
+  if(open)bindW(RW[0],s);
+  const same=!!(pk&&pk.same);
+  $('#dcx').classList.toggle('same',same);
+  $('#dtx').textContent=!pk?'UP NEXT':pk.picked?'NEXT · YOUR PICK':pk.pl?'NEXT PLAYLIST':same?'REPEAT ON':'NEXT';
+  $('#dnx').textContent=!pk?'Nothing queued':same?'This song plays again':(pk.pl?pk.pl+' · ':'')+sname(pk.s,pk.pos);
+  if(open)bindW(RW[1],pk&&!same?pk.s:null);
+  $('#nlist').innerHTML='<p class="hd">Choose the next song (this one keeps playing)</p>'+L.map((x,i)=>`<div class="it ${pk&&pk.picked&&pk.pos===i?'on':''}" data-np="${i}" role="button"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(sname(x,i))}</span><i>${i==si?'▶ now':''}</i></div>`).join('')+
+    (nextPick!=null?'<div class="orow"><button class="mini" id="npauto">↺ Back to normal order</button></div>':'')+'';
+}
+function deckRedraw(){RW.forEach(w=>{place(w);drawW(w)})}
+function deckTick(){const w=RW[0];if(w&&w.dur&&w.key)w.ph.style.left=Math.min(100,(au.currentTime||0)/w.dur*100)+'%'}
+function clipTick(){                                           // stop at the end of the chosen part
+  if(!playing||fired||dragW)return;
+  const c=clipOf(songs()[si]);if(!c||!au.duration)return;
+  if(c.b<au.duration-.3&&au.currentTime>=c.b-.05)songDone();
+}
+setInterval(clipTick,100);
+au.addEventListener('timeupdate',clipTick);
+au.addEventListener('loadedmetadata',()=>{if(!needIn)return;needIn=false;const c=clipOf(songs()[si]);if(c&&c.a>0){try{au.currentTime=c.a}catch(e){}}});
+$('#screen').insertAdjacentHTML('beforeend',`<section class="deck" id="deck" data-tab="0" aria-label="Trim and next song">
+ <div class="dbar"><span class="dtabs"><button data-dt="0" class="on">✂ Trim this</button><button data-dt="1">⏭ Up next</button></span><button id="dclose" aria-label="Close">✕</button></div>
+ <div class="dcard" id="dcn"><div class="dh"><em class="dtag">NOW</em><span class="dnm" id="dnm"></span></div>
+  <div class="rng" id="rg0"></div>
+  <div class="dft"><span class="dlen" id="dlen0"></span><button class="mini" data-mk="in">⇤ IN</button><button class="mini" data-mk="out">OUT ⇥</button><button class="mini" data-rs="0">Full</button></div></div>
+ <div class="dcard" id="dcx"><div class="dh"><em class="dtag" id="dtx">NEXT</em><span class="dnm" id="dnx"></span><button class="mini" id="nbtn">⇄ Change</button></div>
+  <div class="rng" id="rg1"></div>
+  <div class="dft"><span class="dlen" id="dlen1"></span><button class="mini" data-rs="1">Full</button></div>
+  <div class="nl" id="nlist"></div></div>
+</section>`);
+RW.push(mkRW('rg0',true),mkRW('rg1',false));
+(function(){const d=$('#deck'),btn=$('#deckb');
+  const set=o=>{if(o)closePanels('#deck');d.classList.toggle('open',o);btn.classList.toggle('on',o);btn.setAttribute('aria-expanded',o);if(o){deckRender();setTimeout(deckRedraw,0)}};
+  btn.onclick=()=>set(!d.classList.contains('open'));$('#dclose').onclick=()=>set(false);
+  $$('[data-dt]',d).forEach(b=>b.onclick=()=>{d.dataset.tab=b.dataset.dt;$$('[data-dt]',d).forEach(x=>x.classList.toggle('on',x===b));setTimeout(deckRedraw,0)});
+  $('#nbtn').onclick=()=>$('#dcx').classList.toggle('picking');
+  if(window.ResizeObserver)new ResizeObserver(deckRedraw).observe(d);
+})();
+
+
+/* ---------- A fresh quote with every song ---------- */
+const QUOTES={
+ gen:["Sur lag jaaye to har din ek gaana ban jaata hai.","Some songs don't play in your ears. They play in your memories.","Volume thoda badhao, tension thoda ghatao.","Silence is where the next song gets ready.","Ek gaana, ek yaad, aur din ban gaya.","Headphones on, world on mute.","Every playlist is a diary written in melodies.","Dil ka mood badle to playlist badal do.","A good song is a small holiday for your mind.","Jo lafz kehne se reh gaye, gaane ne keh diye.","Rhythm is just life keeping time.","Aaj ka mood: repeat.","Beat pe chal, baaki sab kal.","Press play and let the day sort itself out.","Kuch dhunein ghar jaisi lagti hain.","Ek dhun hi kaafi hai raasta badalne ke liye.","The right song at the right time is a quiet kind of magic.","Gaana chalta rahe, safar kat jaata hai."],
+ party:["Floor tera, beat meri. Ab bas naachna baaki hai.","Sound up, worries down, party on.","Jab bass girta hai, tension bhi gir jaati hai.","Aaj raat ka ek hi rule: rukna nahi.","Good vibes only, and one great drop.","Pair thirakne lage to samajh lo gaana sahi laga hai.","Dance like the speaker owes you money.","Yeh gaana nahi, poori mehfil ka mood hai."],
+ desi:["Mitti ki khushboo aur dhol ki thaap, wahi asli desh hai.","Bhasha apni, thaath apna, gaana bhi apna.","Gaon ka gaana, dil ka thikana.","Jahan boli meethi ho, wahan sur apne aap lag jaate hain.","Dholak baje to dil bhi saath chal pade.","Apni mitti ke gaane sabse alag nasha dete hain.","Pardes mein bhi ghar yaad aa jaaye, wahi geet sachcha.","Bhor ka gaana, maa ki awaaz, aur chai ki bhaap."],
+ love:["Kuch baatein shabdon mein nahi, dhun mein kahi jaati hain.","Tumhari yaad ka apna ek gaana hai.","Jo dil mein hai, woh chorus ban kar lautta hai.","Pyaar ek dhun hai jo dheere dheere yaad ho jaati hai.","Some feelings only make sense when a song is playing.","Unsaid words always find their melody.","Ek khamoshi, ek gaana, aur teri yaad.","Love is the verse you keep humming without knowing."],
+ chill:["Saans lo, sur suno, sab theek ho jaayega.","Slow down. The song isn't going anywhere.","Kabhi kabhi sukoon bas ek dhun door hota hai.","Let the melody carry what your shoulders can't.","Ek lamba kash, ek halka sa gaana.","Calm is a song with no hurry.","Chai, baarish aur ek purana gaana.","Aaram se, gaana abhi poora nahi hua."],
+ nost:["Purane gaane ghadi ki sui peeche mod dete hain.","Kuch gaane time machine hote hain.","Yaadon ka volume hamesha full hota hai.","Woh din, woh dhun, dono laut kar nahi aate, par yaad rehte hain.","Old songs don't age. We do.","Cassette ghoomi aur bachpan yaad aa gaya.","Every old song has a version of you inside it.","Kal ki dhun, aaj ki muskaan."],
+ papa:["Papa ke gaane, jahan se humne pehla sur seekha.","Kuch dhunein papa jaisi hoti hain: shaant, par hamesha saath.","Papa ki pasand mein ek poori duniya basti hai.","Purane geet, papa ka saath, aur chai ka pyaala.","Jo gaane papa gungunate the, wahi ghar ki awaaz the.","Papa ki playlist: sabse purani, sabse apni.","Dhun wahi hai, bas ab yaad ban gayi.","Every song Papa loved is a little hug in sound."],
+ gem:["Sabse accha gaana wahi hota hai jo sabko pata nahi.","Hidden gems don't shout. They wait.","Bheed se door, sur ke kareeb.","Rare songs, rarer feeling."]
+};
+function quotePool(){
+  const n=((PL[pi]||{}).name||'').toLowerCase(),m=[];
+  if(/party|bass|dopamine|dance/.test(n))m.push('party');
+  if(/bhojpuri|bihari|desi/.test(n))m.push('desi');
+  if(/love|unsaid|romance/.test(n))m.push('love');
+  if(/chill|relax|calm/.test(n))m.push('chill');
+  if(/nostalgi|old|retro/.test(n))m.push('nost');
+  if(/papa|pita|father/.test(n))m.push('papa');
+  if(/gem|unpopular/.test(n))m.push('gem');
+  return m.flatMap(k=>QUOTES[k]);
+}
+function newQuote(){
+  const el=$('#quote');if(!el)return;
+  const mood=quotePool(),all=(mood.length&&Math.random()<.75)?mood:QUOTES.gen.concat(mood);
+  let rec=[];try{rec=JSON.parse(store.get('qrec')||'[]')}catch(e){}
+  let fresh=all.filter(q=>!rec.includes(q));if(!fresh.length)fresh=all.filter(q=>q!==rec[rec.length-1]);if(!fresh.length)fresh=all;
+  const q=fresh[Math.floor(Math.random()*fresh.length)];
+  rec.push(q);store.set('qrec',JSON.stringify(rec.slice(-14)));
+  el.classList.add('sw');setTimeout(()=>{$('span',el).textContent='“'+q+'”';el.classList.remove('sw')},180);
+}
+
+/* ---------- Search: songs appear as you type the first letters ---------- */
+function searchRank(q){
+  q=q.trim().toLowerCase();
+  const list=allSongList().filter(s=>s&&s.src).map(s=>({s,name:sname(s,0)}));
+  if(!q)return list.sort((a,b)=>a.name.localeCompare(b.name)).slice(0,80).map(r=>({...r,at:0,len:0}));
+  const out=[];
+  for(const r of list){
+    const n=r.name.toLowerCase();let rank=-1,at=0;
+    if(n.startsWith(q))rank=0;
+    else{const re=/[\s\-_.,(&]+/g;let m;while((m=re.exec(n))){const p=m.index+m[0].length;if(n.startsWith(q,p)){rank=1;at=p;break}}}
+    if(rank>=0)out.push({...r,rank,at,len:q.length})
+  }
+  return out.sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name));
+}
+let SR=[];
+function renderSearch(){
+  const q=$('#sq').value;SR=searchRank(q);
+  $('#sres').innerHTML=SR.length?SR.map((r,i)=>{
+    const n=r.name,h=r.len?esc(n.slice(0,r.at))+'<mark>'+esc(n.slice(r.at,r.at+r.len))+'</mark>'+esc(n.slice(r.at+r.len)):esc(n);
+    const sep=(r.rank===1&&(i===0||SR[i-1].rank===0))?'<p class="hd">Other words starting with “'+esc(q.trim())+'”</p>':'';
+    return sep+`<div class="it" data-sr="${i}" role="button"><b>${String(i+1).padStart(2,'0')}</b><span>${h}</span></div>`}).join(''):'<p class="note">No song starts with “'+esc(q.trim())+'”.</p>';
+}
+function playFound(i){
+  const r=SR[i];if(!r)return;const k=songKey(r.s);
+  const has=p=>(p.songs||[]).some(x=>x&&songKey(x)===k);
+  let j=has(PL[pi])?pi:PL.findIndex(p=>!p.all&&!p.liked&&has(p));if(j<0)j=PL.findIndex(has);if(j<0)return;
+  if(j!==pi)setPlaylist(j,false);
+  const idx=songs().findIndex(x=>x&&songKey(x)===k);load(idx<0?0:idx,true);closePanels();
+}
+function closePanels(except){
+  [['#deck','#deckb'],['#srch','#searchb']].forEach(([p,b])=>{if(except===p)return;$(p).classList.remove('open');$(b).classList.remove('on');$(b).setAttribute('aria-expanded',false)});
+}
+$('#screen').insertAdjacentHTML('beforeend',`<section class="deck" id="srch" aria-label="Search songs"><div class="dbar"><input id="sq" type="search" placeholder="Type the first letters of a song…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="sclose" aria-label="Close search">✕</button></div><div class="nl" id="sres"></div></section>`);
+(function(){const p=$('#srch'),b=$('#searchb');
+  const set=o=>{if(o)closePanels('#srch');p.classList.toggle('open',o);b.classList.toggle('on',o);b.setAttribute('aria-expanded',o);if(o){$('#sq').value='';renderSearch();setTimeout(()=>$('#sq').focus(),50)}else $('#sq').blur()};
+  b.onclick=()=>set(!p.classList.contains('open'));$('#sclose').onclick=()=>set(false);
+  $('#sq').addEventListener('input',renderSearch);
+  $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();playFound(0)}else if(e.key==='Escape'){set(false)}});
+})();
 
 /* ---------- Start ---------- */
 pi=Math.max(0,PL.findIndex(p=>plKey(p)===store.get('pl')));loadOrd();
